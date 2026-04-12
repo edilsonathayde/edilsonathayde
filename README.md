@@ -36,15 +36,45 @@ Recent work: migrated a multi-tenant iGaming platform from 3-hour batch cycles t
 
 ---
 
-## Selected Projects
+## How I Approach a Data Architecture Problem
 
-**Multi-tenant iGaming Data Platform**
-Replaced scheduled batch ingestion with event-driven CDC across a multi-tenant AWS environment. Designed dbt Medallion architecture (Bronze/Silver/Gold) feeding ClickHouse for real-time dashboards. Built a Customer Data Platform integrating paid media signals from Google Ads, Meta, TikTok, and Kwai. Added conversational data access via LibreChat + MCP + ClickHouse — business teams query in natural language, no analyst in the loop. Infra managed with modular Terraform across multiple AWS accounts with automated security scanning (Checkov, tfsec, GuardDuty).
+The first question is never "what technology should we use?"
 
-**Open-Source Enterprise Lakehouse (on-premises)**
-Replaced a legacy Hadoop cluster with a full modern data stack running on-premises Kubernetes: MinIO + Spark + Delta Lake + Trino + Hive Metastore + Airflow + Airbyte + OpenMetadata. Operated entirely via GitOps — ArgoCD managing 19 custom Helm charts. Sovereign data governance, zero cloud dependency.
+Before any tool is on the table, I need to understand the actual constraint. Teams often describe symptoms — "our pipeline is too slow", "our data is always wrong", "we can't scale this" — and the instinct is to reach for a new technology. Usually that's the wrong move.
 
-**[Lakehouse Open Source Series](https://medium.com/@edilsonathaydejunior)** — 40+ bilingual (PT/EN) technical articles on Medium documenting the complete build of a production-grade open-source lakehouse from scratch.
+**The questions I ask first:**
+- What decision is being made with this data, and how often?
+- What's the cost of data being wrong vs. data being late?
+- Who owns this pipeline in 18 months, and what's their skill set?
+- What does "done" actually look like — and who defines it?
+
+The answers change everything. A pipeline that feeds a real-time fraud model has completely different requirements than one that feeds a weekly CFO dashboard. Treating them the same way is how you end up with over-engineered systems that nobody can maintain.
+
+**What I'm skeptical of:**
+
+Migrations that solve the wrong problem. I've seen teams spend months migrating from Hadoop to Spark, from Spark to Databricks, from Databricks to something else — and end up with the same data quality issues they had before. The technology wasn't the constraint. The data model was.
+
+Technology choices driven by trend rather than fit. Kafka is excellent for what it does. It's also operationally expensive, requires specific expertise to run well, and is complete overkill for a team processing 10k events per day. The right tool is the one your team can operate confidently at 2am when something breaks.
+
+**How I make a build-vs-buy decision:**
+
+If the problem is generic — ingestion, orchestration, cataloging — I use what exists and focus energy on what's specific to the business. If the problem is specific to the domain and competitive advantage lives there, I build. The mistake is building generic infrastructure and buying domain logic.
+
+**What a good architecture feels like:**
+
+Simple enough that a new engineer can understand it in a day. Boring enough that on-call is quiet. Flexible enough that the next requirement doesn't require a rewrite.
+
+---
+
+## Case Studies
+
+Five real architecture problems — problem, decision, trade-offs, results. No code. No company names.
+
+- [Batch to Real-Time: CDC with Kafka and ClickHouse](https://github.com/edilsonathayde/realtime-cdc-platform)
+- [Sovereign Lakehouse on Kubernetes](https://github.com/edilsonathayde/sovereign-lakehouse-k8s)
+- [Unified Paid Media Data Platform](https://github.com/edilsonathayde/paid-media-data-platform)
+- [Conversational Data Access via LLM + MCP](https://github.com/edilsonathayde/conversational-data-access)
+- [IaC Multi-Account Security with Terraform](https://github.com/edilsonathayde/iac-multi-account-security)
 
 ---
 
@@ -68,5 +98,3 @@ I write about data architecture, lakehouse patterns, CDC, and AI over data on Me
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/edilson-athayde-junior)
 [![Medium](https://img.shields.io/badge/Medium-000000?style=flat&logo=medium&logoColor=white)](https://medium.com/@edilsonathaydejunior)
 [![Email](https://img.shields.io/badge/Email-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:edilson.athayde.junior@gmail.com)
-
-
